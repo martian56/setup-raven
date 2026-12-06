@@ -8,8 +8,8 @@ branding:
 inputs:
   raven-version:
     description: >-
-      The Raven release to install, for example "3.0.1". The default
-      "latest" installs the newest release.
+      The Raven release to install, for example "3.9.0" (a leading "v" is
+      accepted). The default "latest" installs the newest release.
     required: false
     default: latest
   cache:
@@ -37,10 +37,19 @@ runs:
       env:
         GH_TOKEN: ${{ inputs.token }}
       run: |
-        if [ "${{ inputs.raven-version }}" = "latest" ]; then
-          TAG=$(gh release view --repo martian56/raven --json tagName --jq .tagName)
+        VERSION="${{ inputs.raven-version }}"
+        if [ -z "$VERSION" ] || [ "$VERSION" = "latest" ]; then
+          # The raven repo also publishes VS Code extension releases (vscode-v*),
+          # so take the newest compiler tag rather than GitHub's "latest".
+          TAG=$(gh api "repos/martian56/raven/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          if [ -z "$TAG" ]; then
+            echo "::error::setup-raven: no Raven release found"
+            exit 1
+          fi
         else
-          TAG="v${{ inputs.raven-version }}"
+          TAG="v${VERSION#v}"
         fi
         echo "tag=$TAG" >> "$GITHUB_OUTPUT"
         echo "Installing Raven $TAG"
