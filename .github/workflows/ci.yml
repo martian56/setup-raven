@@ -28,11 +28,15 @@ jobs:
       - name: Resolved tag is set
         shell: bash
         run: |
-          test -n "${{ steps.setup.outputs.raven-version }}"
+          echo "${{ steps.setup.outputs.raven-version }}" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$'
           echo "installed ${{ steps.setup.outputs.raven-version }}"
 
   pinned:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,10 +44,29 @@ jobs:
         id: setup
         uses: ./
         with:
-          raven-version: "3.0.1"
+          raven-version: "3.9.0"
           cache: "false"
 
       - name: The pinned version answers
+        shell: bash
         run: |
-          raven --version | grep '3.0.1'
-          test "${{ steps.setup.outputs.raven-version }}" = "v3.0.1"
+          raven --version | grep '3.9.0'
+          test "${{ steps.setup.outputs.raven-version }}" = "v3.9.0"
+
+  prefixed:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install an older release with a v prefix
+        id: setup
+        uses: ./
+        with:
+          raven-version: "v3.8.0"
+          cache: "false"
+
+      - name: The prefix is not doubled and the flat zip layout works
+        shell: bash
+        run: |
+          raven --version | grep '3.8.0'
+          test "${{ steps.setup.outputs.raven-version }}" = "v3.8.0"
