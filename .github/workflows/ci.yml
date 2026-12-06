@@ -32,7 +32,11 @@ jobs:
           echo "installed ${{ steps.setup.outputs.raven-version }}"
 
   pinned:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -44,23 +48,25 @@ jobs:
           cache: "false"
 
       - name: The pinned version answers
+        shell: bash
         run: |
           raven --version | grep '3.9.0'
           test "${{ steps.setup.outputs.raven-version }}" = "v3.9.0"
 
   prefixed:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install with a v prefix
+      - name: Install an older release with a v prefix
         id: setup
         uses: ./
         with:
-          raven-version: "v3.9.0"
+          raven-version: "v3.8.0"
           cache: "false"
 
-      - name: The prefix is not doubled
+      - name: The prefix is not doubled and the flat zip layout works
+        shell: bash
         run: |
-          raven --version | grep '3.9.0'
-          test "${{ steps.setup.outputs.raven-version }}" = "v3.9.0"
+          raven --version | grep '3.8.0'
+          test "${{ steps.setup.outputs.raven-version }}" = "v3.8.0"
