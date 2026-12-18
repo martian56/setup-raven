@@ -12,7 +12,7 @@ steps:
 
   - uses: martian56/setup-raven@v1
     with:
-      raven-version: "3.15.0"
+      raven-version: "3.16.0"
 
   - run: rvpm build
   - run: rvpm test
@@ -29,7 +29,7 @@ With no `raven-version`, the latest release is installed:
 
 | Input | Default | Meaning |
 |-------|---------|---------|
-| `raven-version` | `latest` | Release to install, for example `3.15.0` (a leading `v` is fine) |
+| `raven-version` | `latest` | Release to install, for example `3.16.0` (a leading `v` is fine) |
 | `cache` | `true` | Cache `~/.rvpm/cache`, keyed on the repository's `rv.toml` files |
 | `token` | `github.token` | Token used to download the release assets |
 
@@ -37,7 +37,7 @@ With no `raven-version`, the latest release is installed:
 
 | Output | Meaning |
 |--------|---------|
-| `raven-version` | The release tag that was installed, for example `v3.15.0` |
+| `raven-version` | The release tag that was installed, for example `v3.16.0` |
 
 ## Platforms
 
