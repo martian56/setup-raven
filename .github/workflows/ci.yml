@@ -30,7 +30,7 @@ jobs:
         run: |
           echo "${{ steps.setup.outputs.raven-version }}" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$'
           echo "installed ${{ steps.setup.outputs.raven-version }}"
-          test "$(printf 'v3.15.0\n${{ steps.setup.outputs.raven-version }}\n' | sort -V | head -n 1)" = "v3.15.0"
+          test "$(printf 'v3.16.0\n${{ steps.setup.outputs.raven-version }}\n' | sort -V | head -n 1)" = "v3.16.0"
 
   pinned:
     strategy:
@@ -45,14 +45,14 @@ jobs:
         id: setup
         uses: ./
         with:
-          raven-version: "3.15.0"
+          raven-version: "3.16.0"
           cache: "false"
 
       - name: The pinned version answers
         shell: bash
         run: |
-          raven --version | grep '3.15.0'
-          test "${{ steps.setup.outputs.raven-version }}" = "v3.15.0"
+          raven --version | grep '3.16.0'
+          test "${{ steps.setup.outputs.raven-version }}" = "v3.16.0"
 
   prefixed:
     runs-on: windows-latest
