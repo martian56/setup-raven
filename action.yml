@@ -8,7 +8,7 @@ branding:
 inputs:
   raven-version:
     description: >-
-      The Raven release to install, for example "3.16.0" (a leading "v" is
+      The Raven release to install, for example "3.19.0" (a leading "v" is
       accepted). The default "latest" installs the newest release.
     required: false
     default: latest
